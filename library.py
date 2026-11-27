@@ -4,13 +4,19 @@ from member import Member
 
 
 class Library:
+    """
+    Manages the NCL-Coll Library, including book records,
+    member records, borrowing, returning, fines and waiting lists.
+    Dictionaries are used for efficient record lookup.
+    """
 
     def __init__(self):
+        """Initialises empty dictionaries for books and members."""
         self.books = {}
         self.members = {}
 
-    # Add a book
     def add_book(self, book):
+        """Adds a new book using its ISBN as the dictionary key."""
         if book.isbn in self.books:
             print("A book with this ISBN already exists.")
             return
@@ -18,8 +24,8 @@ class Library:
         self.books[book.isbn] = book
         print("Book added successfully!")
 
-    # Register a member
     def register_member(self, member):
+        """Registers a new member using their unique member ID."""
         if member.member_id in self.members:
             print("This member ID already exists.")
             return
@@ -27,8 +33,8 @@ class Library:
         self.members[member.member_id] = member
         print("Member registered successfully!")
 
-    # Display all books
     def display_books(self):
+        """Displays all books stored in the library dictionary."""
         print("\n========== ALL BOOKS ==========")
 
         if not self.books:
@@ -38,8 +44,8 @@ class Library:
         for book in self.books.values():
             book.display_details()
 
-    # Display all members
     def display_members(self):
+        """Displays all registered library members."""
         print("\n========== ALL MEMBERS ==========")
 
         if not self.members:
@@ -49,8 +55,8 @@ class Library:
         for member in self.members.values():
             member.display_details()
 
-    # Search for a book using ISBN
     def search_book(self, isbn):
+        """Searches for a book using its ISBN dictionary key."""
         book = self.books.get(isbn)
 
         if book:
@@ -61,9 +67,11 @@ class Library:
         print("Book not found.")
         return None
 
-    # Add a member to the waiting list
     def join_waiting_list(self, book, member_id):
-
+        """
+        Adds a member to a book's waiting list.
+        A deque queue maintains the First In, First Out (FIFO) order.
+        """
         if member_id not in self.members:
             print("Member not found.")
             return
@@ -72,9 +80,7 @@ class Library:
             print("You are already on this book's waiting list.")
             return
 
-        if member_id in book.waiting_list:
-            return
-
+        # Add the member to the end of the queue.
         book.waiting_list.append(member_id)
 
         position = len(book.waiting_list)
@@ -83,9 +89,8 @@ class Library:
         print(f"Member {member_id} added to the waiting list.")
         print(f"Your waiting list position is: {position}")
 
-    # Borrow a book
     def borrow_book(self, isbn, member_id):
-
+        """Checks availability and records a book borrowing transaction."""
         book = self.books.get(isbn)
         member = self.members.get(member_id)
 
@@ -97,13 +102,16 @@ class Library:
             print("Member not found.")
             return
 
+        # If unavailable, add the member to the waiting queue.
         if not book.available:
             self.join_waiting_list(book, member_id)
             return
 
+        # Existing waiting members must receive priority.
         if book.waiting_list:
             print("Other members are already waiting for this book.")
             self.join_waiting_list(book, member_id)
+        
             return
 
         book.available = False
@@ -114,9 +122,11 @@ class Library:
         print(f"{book.title} added to member borrowing record.")
         print("Book borrowed successfully!")
 
-    # Return a book
     def return_book(self, isbn, member_id):
-
+        """
+        Processes a book return and allocates it to the
+        next waiting member when the queue is not empty.
+        """
         book = self.books.get(isbn)
         member = self.members.get(member_id)
 
@@ -140,9 +150,8 @@ class Library:
 
         print(f"{book.title} removed from borrowing record.")
 
-        # Automatically allocate the book to the next member
+        # Remove the first member from the FIFO waiting queue.
         if book.waiting_list:
-
             next_member_id = book.waiting_list.popleft()
             next_member = self.members.get(next_member_id)
 
@@ -163,9 +172,8 @@ class Library:
             book.available = True
             print("Book returned successfully!")
 
-    # Add a fine to a member
     def add_member_fine(self, member_id, amount):
-
+        """Adds a valid fine to a registered member's account."""
         member = self.members.get(member_id)
 
         if not member:
@@ -181,9 +189,8 @@ class Library:
         print("Fine added successfully.")
         print(f"Total outstanding fine: £{member.fines:.2f}")
 
-    # Display most borrowed books
     def most_borrowed_books(self):
-
+        """Sorts books by borrowing count in descending order."""
         print("\n========== MOST BORROWED BOOKS ==========")
 
         if not self.books:
@@ -203,11 +210,11 @@ class Library:
             )
 
 
-# Create the library
+# Create the library object.
 my_library = Library()
 
 
-# Sample books
+# Add sample books for initial testing.
 sample_books = [
     Book("Introduction to Python", "John Smith", "ISBN001", "Computing"),
     Book("Data Structures", "Robert Green", "ISBN002", "Computing"),
@@ -220,16 +227,15 @@ for book in sample_books:
     my_library.add_book(book)
 
 
-# Sample member
+# Register a sample member for initial testing.
 sample_member = Member("M001", "James Brown")
 my_library.register_member(sample_member)
 
 
-# Main menu
 def main():
+    """Displays the main menu and handles user selections."""
 
     while True:
-
         print("\n========== NCL-COLL LIBRARY SYSTEM ==========")
         print("1. Add a book")
         print("2. Register a member")
@@ -245,7 +251,6 @@ def main():
         choice = input("Enter your choice: ").strip()
 
         if choice == "1":
-
             print("\n--- ADD A BOOK ---")
 
             title = input("Enter book title: ")
@@ -257,7 +262,6 @@ def main():
             my_library.add_book(new_book)
 
         elif choice == "2":
-
             print("\n--- REGISTER A MEMBER ---")
 
             member_id = input("Enter member ID: ")
@@ -267,22 +271,18 @@ def main():
             my_library.register_member(new_member)
 
         elif choice == "3":
-
             my_library.display_books()
 
         elif choice == "4":
-
             my_library.display_members()
 
         elif choice == "5":
-
             print("\n--- SEARCH FOR A BOOK ---")
 
             isbn = input("Enter ISBN to search: ")
             my_library.search_book(isbn)
 
         elif choice == "6":
-
             print("\n--- BORROW A BOOK ---")
 
             isbn = input("Enter book ISBN: ")
@@ -291,7 +291,6 @@ def main():
             my_library.borrow_book(isbn, member_id)
 
         elif choice == "7":
-
             print("\n--- RETURN A BOOK ---")
 
             isbn = input("Enter book ISBN: ")
@@ -300,7 +299,6 @@ def main():
             my_library.return_book(isbn, member_id)
 
         elif choice == "8":
-
             print("\n--- ADD A MEMBER FINE ---")
 
             member_id = input("Enter member ID: ")
@@ -313,16 +311,13 @@ def main():
                 print("Please enter a valid amount.")
 
         elif choice == "9":
-
             my_library.most_borrowed_books()
 
         elif choice == "10":
-
             print("Thank you for using the NCL-Coll Library System.")
             break
 
         else:
-
             print("Invalid choice. Please select a number from 1 to 10.")
 
         input("\nPress Enter to return to the menu...")
