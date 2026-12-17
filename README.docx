@@ -1,0 +1,75 @@
+# NCL-Coll Library Management System
+
+## Project overview
+A Python console-based library management prototype developed for the CMP607 Data Structures and Algorithms assignment. It manages books, members, borrowing, returns, waiting lists and fines. Data is held in memory while the program runs; no external database is used.
+
+## Features
+- Add books and register members.
+- Display all books and members.
+- Search by ISBN, title, author or genre.
+- Borrow and return books.
+- Add members to a waiting list when a book is unavailable.
+- Allocate returned books to the next member in the waiting list.
+- Add member fines.
+- Display the most borrowed books.
+
+## Data structures
+| Structure | Use |
+|---|---|
+| Dictionary | Stores books by ISBN and members by member ID. |
+| List | Stores the titles borrowed by each member. |
+| Deque | Stores waiting-list member IDs in First-In, First-Out (FIFO) order. |
+
+## Project files
+- `main.py` – displays the menu and handles user input.
+- `book.py` – contains the `Book` class.
+- `member.py` – contains the `Member` class.
+- `library.py` – contains the `Library` class and library operations.
+
+## Requirements
+- Python 3.8 or later.
+- No third-party packages are required for the core program. The waiting list uses Python's built-in `collections` module.
+
+## How to run
+1. Download or clone the repository: https://github.com/stuartpasipamire/NCL_Coll_Library
+2. Extract the ZIP file if downloaded as a ZIP.
+3. Open the project folder in Visual Studio Code, PyCharm or another Python IDE.
+4. Ensure `main.py`, `book.py`, `member.py` and `library.py` are in the same folder.
+5. Open a terminal in that folder.
+6. Run:
+
+   ```bash
+   python main.py
+   ```
+
+   On some Windows systems, use:
+
+   ```bash
+   py main.py
+   ```
+
+7. Follow the numbered options shown in the console.
+
+## Main menu
+1. Add a book
+2. Register a member
+3. View all books
+4. View all members
+5. Search for a book
+6. Borrow a book
+7. Return a book
+8. Add a member fine
+9. View most borrowed books
+10. Exit
+
+## Waiting-list process
+When a book is unavailable, a valid member can join its waiting list. Members are served in the order they joined. When the book is returned, the system removes the next member from the front of the queue and allocates the book to that member.
+
+## Limitations and notes
+- This is a console-based prototype.
+- Book and member records are stored in memory only. Records added during a session are lost when the program closes.
+- The system does not use an external database or save records to files.
+- Run the program from the folder containing all four Python files so that the imports work correctly.
+
+## Source code
+GitHub repository: https://github.com/stuartpasipamire/NCL_Coll_Library
